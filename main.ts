@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Your mom's most repeated line: one exact recurring moment, one exact detail.
@@ -22,4 +22,9 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
+// Verify the write by reading it back: a truncated or silently failed
+// write must fail loudly instead of producing a wrong entry.
+if (readFileSync(join(outDir, "entry.txt"), "utf8") !== LINE) {
+  throw new Error("entry.txt does not match the expected line");
+}
 console.log(LINE);
